@@ -33,6 +33,20 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+    # The cluster DNS pods too: AWS's network policy agent applies the most specific CIDR,
+    # so blockedCIDRs covering the pod network would otherwise shadow the rule above
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.dns.namespace }}
+          podSelector:
+            matchLabels:
+              {{- toYaml .Values.networkPolicy.dns.podLabels | nindent 14 }}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
