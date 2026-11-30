@@ -68,6 +68,8 @@ helm install spacelift-flows-agent spacelift/spacelift-flows-agent -f your-value
 | `rbac.create`                | Create RBAC resources                    | `true`                                                   |
 | `networkPolicy.enabled`      | Create a NetworkPolicy for runtime pods  | `true`                                                   |
 | `networkPolicy.blockedCIDRs` | Egress ranges blocked for runtime pods   | `[]`                                                     |
+| `networkPolicy.dns.namespace` | Namespace of the cluster DNS pods      | `kube-system`                                            |
+| `networkPolicy.dns.podLabels` | Labels of the cluster DNS pods         | `{k8s-app: kube-dns}`                                    |
 | `otel.enabled`               | Enable OpenTelemetry                     | `false`                                                  |
 | `otel.collectorEndpoint`     | OTEL collector endpoint                  | `http://otel-collector:4317`                             |
 

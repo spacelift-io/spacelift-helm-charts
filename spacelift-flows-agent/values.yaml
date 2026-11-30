@@ -82,6 +82,11 @@ networkPolicy:
   enabled: true
   # Egress is allowed everywhere except link-local and these ranges, such as the cluster and VPC
   blockedCIDRs: []
+  # Cluster DNS pods, allowed by selector so blockedCIDRs can't shadow them
+  dns:
+    namespace: kube-system
+    podLabels:
+      k8s-app: kube-dns
 
 # OpenTelemetry configuration
 otel:
