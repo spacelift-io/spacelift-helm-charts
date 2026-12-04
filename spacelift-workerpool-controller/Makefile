@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 CRDS_PATH ?= config/crd/bases
 CRDS_OUT_DIR ?= charts/crds/templates
-CHART_VERSION ?= v0.29.0
+CHART_VERSION ?= v0.30.0
 
 .PHONY: codegen-helm
 codegen-helm: codegen-helm-crds codegen-helm-update-versions
@@ -15,6 +15,9 @@ codegen-helm-crds:
 	@mkdir -p $(CRDS_OUT_DIR)
 	$(call generate_crd,workers.spacelift.io_workers.yaml,worker-crd.yaml)
 	$(call generate_crd,workers.spacelift.io_workerpools.yaml,workerpool-crd.yaml)
+	$(call generate_crd,workers.spacelift.io_clusterworkerpools.yaml,clusterworkerpool-crd.yaml)
+	$(call generate_crd,workers.spacelift.io_clusterworkers.yaml,clusterworker-crd.yaml)
+	$(call generate_crd,workers.spacelift.io_workerpoolbindings.yaml,workerpoolbinding-crd.yaml)
 
 define generate_crd
 	@cat $(CRDS_PATH)/$(1) \

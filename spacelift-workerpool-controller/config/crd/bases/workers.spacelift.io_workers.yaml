@@ -77,6 +77,13 @@ spec:
                   Required by the scale subresource contract.
                 format: int32
                 type: integer
+              runPodName:
+                description: RunPodName is the name of that pod.
+                type: string
+              runPodNamespace:
+                description: RunPodNamespace is the namespace of the pod of the current
+                  run or scan of a ClusterWorker.
+                type: string
               selector:
                 description: |-
                   Selector is the label selector for pods owned by this Worker, exposed via

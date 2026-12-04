@@ -58,6 +58,14 @@ Entries in `extraEnv` are appended after the variables the chart sets itself
 `controllerManager.enforceFips140` is true). An explicit `env` entry takes precedence over the
 same key coming from `envFrom`.
 
+## Cluster pools
+
+With `clusterPools.enabled`, the default, the controller serves the `ClusterWorkerPool`, `ClusterWorker` and `WorkerPoolBinding` kinds, and the chart grants the permissions they need, among them read access to namespaces and the creation of `PodDisruptionBudget` objects. These kinds need the cluster-wide install. With `controllerManager.namespaces` set, the chart grants none of these permissions and the controller doesn't serve the kinds.
+
+| Value | Description | Default |
+|-------|-------------|---------|
+| `clusterPools.enabled` | Serve the cluster-scoped pool kinds and grant their permissions | `true` |
+
 ## Rolling Upgrades and Pod Disruption Budgets
 
 Two separate PDBs are available: `pdb` protects the **worker** pods that execute runs, and
@@ -100,6 +108,9 @@ manually in those namespaces.
 
 - The PDB targets worker pods using the `workers.spacelift.io/workerpool` label, which is
   automatically applied to all worker pods by the controller.
+- The PDB also selects the run pods of a `ClusterWorkerPool` that start in its namespace. A
+  `ClusterWorker` has no scale, so with a percentage or `maxUnavailable` the PDB refuses every
+  eviction of those pods. Use an integer `minAvailable`, or `podDisruptionBudget` on the pool.
 - A PDB with no matching pods (e.g., when no runs are active) is a no-op and will not block drains.
 - The PDB only affects voluntary disruptions (e.g., `kubectl drain`). It does not affect direct pod
   deletions or involuntary disruptions like node crashes.
