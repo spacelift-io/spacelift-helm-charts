@@ -58,6 +58,74 @@
     - patch
     - update
 {{ end -}}
+{{- define "clusterPoolRules" -}}
+- apiGroups:
+    - ""
+  resources:
+    - namespaces
+  verbs:
+    - get
+    - list
+    - watch
+- apiGroups:
+    - policy
+  resources:
+    - poddisruptionbudgets
+  verbs:
+    - create
+- apiGroups:
+    - workers.spacelift.io
+  resources:
+    - clusterworkerpools
+  verbs:
+    - get
+    - list
+    - update
+    - watch
+- apiGroups:
+    - workers.spacelift.io
+  resources:
+    - clusterworkers
+  verbs:
+    - create
+    - delete
+    - get
+    - list
+    - patch
+    - update
+    - watch
+- apiGroups:
+    - workers.spacelift.io
+  resources:
+    - workerpoolbindings
+  verbs:
+    - get
+    - list
+    - watch
+- apiGroups:
+    - workers.spacelift.io
+  resources:
+    - clusterworkerpools/finalizers
+    - clusterworkers/finalizers
+  verbs:
+    - update
+- apiGroups:
+    - workers.spacelift.io
+  resources:
+    - clusterworkerpools/status
+  verbs:
+    - get
+    - update
+- apiGroups:
+    - workers.spacelift.io
+  resources:
+    - clusterworkers/status
+    - workerpoolbindings/status
+  verbs:
+    - get
+    - patch
+    - update
+{{ end -}}
 {{ if default .Values.controllerManager.namespaces | empty }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
@@ -68,6 +136,9 @@ metadata:
   {{- include "spacelift-workerpool-controller.labels" . | nindent 4 }}
 rules:
 {{ include "rules" . -}}
+{{- if .Values.clusterPools.enabled }}
+{{ include "clusterPoolRules" . -}}
+{{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding

@@ -57,6 +57,9 @@ spec:
         - --metrics-secure={{ .Values.metricsService.secure | toYaml}}
         - --enable-http2={{ .Values.metricsService.enableHTTP2 | toYaml}}
         {{- end }}
+        {{- if .Values.clusterPools.enabled }}
+        - --cluster-pools
+        {{- end }}
         {{- range .Values.controllerManager.namespaces }}
         - --namespaces={{ . }}
         {{- end }}

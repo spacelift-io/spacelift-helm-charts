@@ -6287,6 +6287,12 @@ spec:
                       for Terraform, OpenTofu and other non-Ansible stacks.
                       Default: public.ecr.aws/spacelift/runner-terraform:latest
                     type: string
+                  defaultScannerImage:
+                    description: |-
+                      DefaultScannerImage overrides the default image for discovery scans.
+                      When set, this image will be used instead of the backend-provided scanner image.
+                      Default: public.ecr.aws/spacelift/runner-scanner:latest
+                    type: string
                   dnsConfig:
                     description: |-
                       Specifies the DNS parameters of a pod.
@@ -13416,8 +13422,8 @@ spec:
                 type: string
               spaceliftAPICredentials:
                 description: |-
-                  SpaceliftAPICredentials references a secret containing API credentials. This takes
-                  precedence over the controller level credentials
+                  SpaceliftAPICredentials references a secret, in the namespace of the WorkerPool,
+                  containing API credentials. This takes precedence over the controller level credentials
                 properties:
                   keyEndpointField:
                     default: endpoint
@@ -13435,9 +13441,8 @@ spec:
                       holds the Spacelift API key secret.
                     type: string
                   secretName:
-                    description: |-
-                      SecretName is the name of the Secret, in the WorkerPool's namespace, containing
-                      the Spacelift API credentials.
+                    description: SecretName is the name of the Secret containing the
+                      Spacelift API credentials.
                     minLength: 1
                     type: string
                 required:

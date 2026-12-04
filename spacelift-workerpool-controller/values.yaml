@@ -24,7 +24,7 @@ controllerManager:
         - ALL
     image:
       repository: public.ecr.aws/spacelift/kube-workerpool-controller
-      tag: v0.0.54
+      tag: v0.0.55
     resources:
       limits:
         memory: 128Mi
@@ -126,5 +126,11 @@ pdb:
   enabled: false
   # minAvailable: "100%"
   # maxUnavailable: 1
+# Serves ClusterWorkerPool, ClusterWorker and WorkerPoolBinding, and grants the controller the
+# permissions they need, among them read access to namespaces. These kinds need the cluster-wide
+# install, so with controllerManager.namespaces set, the chart grants none of these permissions.
+clusterPools:
+  enabled: true
+
 spacelift-promex:
   enabled: false
