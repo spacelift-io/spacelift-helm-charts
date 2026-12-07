@@ -54,9 +54,6 @@ on:
       cloudflare_purge_token:
         required: true
 
-env:
-  HELM_VERSION: "3.20.0"
-
 jobs:
   registry:
     name: Publish the chart to the Helm repository
@@ -73,11 +70,6 @@ jobs:
 
       - name: Install helm
         uses: azure/setup-helm@v5
-        with:
-          version: ${{ env.HELM_VERSION }}
-
-      - name: Install Helm S3 Plugin
-        run: helm plugin install https://github.com/hypnoglow/helm-s3.git
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6
@@ -85,11 +77,6 @@ jobs:
           aws-region: ${{ secrets.aws_region }}
           role-to-assume: ${{ secrets.aws_role_to_assume }}
           role-duration-seconds: 900
-
-      - name: Add the Spacelift Helm registry
-        run: helm repo add spacelift s3://${{ secrets.aws_s3_bucket }}/helm
-        # The first time this step runs the index file won't exist, so allow the step to fail
-        continue-on-error: true
 
       - name: Set chart version number
         env:
@@ -143,9 +130,14 @@ jobs:
             name=$(awk '$1=="name:"{print $2; exit}' "$f")
             echo "::group::package $name (from $dir/)"
             helm package --version "$CHART_VERSION" --destination "build/chart/$dir" "$dir"
-            helm s3 push --force --relative "build/chart/$dir/${name}-${CHART_VERSION}.tgz" spacelift
             echo "::endgroup::"
           done
+
+      - name: Publish charts to S3
+        uses: spacelift-io/public-shared-actions/actions/publish-helm-charts@main
+        with:
+          charts_dir: build/chart
+          bucket: ${{ secrets.aws_s3_bucket }}
 
       - name: Publish charts to Cloudflare R2
         env:
@@ -154,49 +146,11 @@ jobs:
           AWS_SESSION_TOKEN: ""
           AWS_REGION: auto
           AWS_EC2_METADATA_DISABLED: "true"
-          R2_BUCKET: ${{ inputs.r2_bucket }}
-          R2_ENDPOINT: ${{ inputs.r2_endpoint }}
-        # helm-s3 is incompatible with R2: the plugin unconditionally sets
-        # `x-amz-acl`, which R2 rejects with 501 NotImplemented for any value
-        # (per the R2 S3 API compatibility doc — `x-amz-acl` is in the
-        # unimplemented list for PutObject).
-        run: |
-          set -euo pipefail
-
-          put() {
-            aws s3api put-object \
-              --bucket "$R2_BUCKET" \
-              --key "$1" \
-              --body "$2" \
-              --endpoint-url "$R2_ENDPOINT" >/dev/null
-          }
-
-          STAGE=$(mktemp -d)
-          find build/chart -maxdepth 2 -name '*.tgz' -exec cp {} "$STAGE/" \;
-          ls -la "$STAGE"
-
-          # Pull the current index.yaml so the rebuild merges rather than
-          # truncates the chart catalog.
-          if aws s3api head-object --bucket "$R2_BUCKET" --key helm/index.yaml \
-               --endpoint-url "$R2_ENDPOINT" >/dev/null 2>&1; then
-            aws s3api get-object \
-              --bucket "$R2_BUCKET" \
-              --key helm/index.yaml \
-              --endpoint-url "$R2_ENDPOINT" \
-              "$STAGE/previous-index.yaml" >/dev/null
-            helm repo index --merge "$STAGE/previous-index.yaml" "$STAGE"
-            rm -f "$STAGE/previous-index.yaml"
-          else
-            echo "No existing helm/index.yaml in R2 — generating fresh index."
-            helm repo index "$STAGE"
-          fi
-
-          for tgz in "$STAGE"/*.tgz; do
-            put "helm/$(basename "$tgz")" "$tgz"
-          done
-
-          # Upload the index last so consumers see a consistent state.
-          put "helm/index.yaml" "$STAGE/index.yaml"
+        uses: spacelift-io/public-shared-actions/actions/publish-helm-charts@main
+        with:
+          charts_dir: build/chart
+          bucket: ${{ inputs.r2_bucket }}
+          endpoint_url: ${{ inputs.r2_endpoint }}
 
       - name: Purge Cloudflare cache
         uses: spacelift-io/public-shared-actions/actions/purge-cloudflare-cache@main
@@ -219,8 +173,6 @@ jobs:
     steps:
       - name: Install helm
         uses: azure/setup-helm@v5
-        with:
-          version: ${{ env.HELM_VERSION }}
 
       - name: Pull charts
         env:
