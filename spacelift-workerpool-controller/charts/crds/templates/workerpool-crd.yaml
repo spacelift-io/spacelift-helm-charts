@@ -13507,6 +13507,10 @@ spec:
             - message: pollCommsURL is required when commsProtocol is poll
               rule: self.commsProtocol != 'poll' || (has(self.pollCommsURL) && size(self.pollCommsURL)
                 > 0)
+            - message: commsProtocol cannot change from poll to mqtt, create a new
+                WorkerPool to use mqtt
+              rule: '!has(oldSelf.commsProtocol) || oldSelf.commsProtocol != ''poll''
+                || self.commsProtocol == ''poll'''
           status:
             description: WorkerPoolStatus defines the observed state of WorkerPool
             properties:
