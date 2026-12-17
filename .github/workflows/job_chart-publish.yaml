@@ -134,7 +134,7 @@ jobs:
           done
 
       - name: Publish charts to S3
-        uses: spacelift-io/public-shared-actions/actions/publish-helm-charts@main
+        uses: spacelift-io/public-shared-actions/actions/publish-helm-charts@326ab1f0ca4f0b47e452c09939b25cee65ff07cc # main
         with:
           charts_dir: build/chart
           bucket: ${{ secrets.aws_s3_bucket }}
@@ -146,14 +146,14 @@ jobs:
           AWS_SESSION_TOKEN: ""
           AWS_REGION: auto
           AWS_EC2_METADATA_DISABLED: "true"
-        uses: spacelift-io/public-shared-actions/actions/publish-helm-charts@main
+        uses: spacelift-io/public-shared-actions/actions/publish-helm-charts@326ab1f0ca4f0b47e452c09939b25cee65ff07cc # main
         with:
           charts_dir: build/chart
           bucket: ${{ inputs.r2_bucket }}
           endpoint_url: ${{ inputs.r2_endpoint }}
 
       - name: Purge Cloudflare cache
-        uses: spacelift-io/public-shared-actions/actions/purge-cloudflare-cache@main
+        uses: spacelift-io/public-shared-actions/actions/purge-cloudflare-cache@326ab1f0ca4f0b47e452c09939b25cee65ff07cc # main
         with:
           zone_id: ${{ inputs.cloudflare_zone_id }}
           api_token: ${{ secrets.cloudflare_purge_token }}
